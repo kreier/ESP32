@@ -56,3 +56,10 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Website build artifacts
+site/node_modules/
+site/dist/
+site/public/docs/
+site/src/generated/
+

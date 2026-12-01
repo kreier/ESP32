@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ESP32 Projects &amp; Browser ESP Web Tool</title>
+    <meta
+      name="description"
+      content="ESP32 projects, power consumption benchmarks, and a browser-based esptool-js hardware inspector, SoC overview, and Web Serial console."
+    />
+    <meta name="theme-color" content="#1e3a8a" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">ESP</div>
+          <div>
+            <h1 class="brand-title">ESP32 Projects &amp; Web Tool</h1>
+            <p class="brand-subtitle">
+              Documentation, power benchmarks &amp; browser-based <code>esptool-js</code> inspector + serial console
+            </p>
+          </div>
+        </div>
+
+        <nav class="header-nav" aria-label="Primary navigation">
+          <div class="tab-switch" role="tablist">
+            <button
+              id="tab-docs"
+              class="tab-btn active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="view-docs"
+            >
+              Projects &amp; Docs
+            </button>
+            <button
+              id="tab-tool"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="view-tool"
+            >
+              ESP Web Tool
+            </button>
+          </div>
+
+          <button id="theme-toggle" class="icon-btn" type="button" title="Toggle light/dark theme">
+            Theme
+          </button>
+          <a
+            class="icon-btn"
+            href="https://github.com/kreier/ESP32"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <!-- View 1: Consolidated README Documentation -->
+      <section id="view-docs" class="view-section" role="tabpanel" aria-labelledby="tab-docs">
+        <div class="tool-promo-card">
+          <div>
+            <strong>Connect an ESP32 directly in your browser</strong>
+            <p>
+              Inspect chip silicon, CPU architecture (RISC-V / Xtensa), cores, frequency, Wi-Fi/BLE capabilities,
+              flash &amp; PSRAM, or open a live read/write Web Serial console with <code>esptool-js</code>.
+            </p>
+          </div>
+          <button id="open-tool-cta" class="btn btn-primary" type="button">
+            Open ESP Web Tool
+          </button>
+        </div>
+
+        <article id="readme-content" class="markdown-body"></article>
+      </section>
+
+      <!-- View 2: Browser ESP Web Tool -->
+      <section id="view-tool" class="view-section hidden" role="tabpanel" aria-labelledby="tab-tool">
+        <div id="webserial-warning" class="alert-banner hidden" role="alert">
+          <strong>Web Serial API not available in this browser.</strong>
+          <span>
+            Live hardware connection requires a Chromium-based browser (Chrome, Edge, or Opera) over HTTPS or
+            <code>localhost</code>. You can still explore the Hardware Overview below using the sample chip previews.
+          </span>
+        </div>
+
+        <!-- Connection & Action Control Bar -->
+        <section class="panel control-panel">
+          <div class="control-top">
+            <div class="status-group">
+              <span id="status-pill" class="status-pill status-disconnected">Disconnected</span>
+              <span id="port-label" class="port-label">No serial port selected</span>
+            </div>
+
+            <div class="action-buttons">
+              <button id="btn-inspect" class="btn btn-primary" type="button">
+                Connect &amp; Inspect (esptool)
+              </button>
+              <button id="btn-console" class="btn btn-secondary" type="button">
+                Open Serial Console
+              </button>
+              <button id="btn-reset-console" class="btn btn-accent hidden" type="button">
+                Reset &rarr; Console
+              </button>
+              <button id="btn-change-port" class="btn btn-ghost" type="button">
+                Select Port
+              </button>
+              <button id="btn-disconnect" class="btn btn-danger hidden" type="button">
+                Disconnect
+              </button>
+            </div>
+          </div>
+
+          <div class="control-settings">
+            <label class="field-inline">
+              <span>esptool Baud</span>
+              <select id="select-esptool-baud">
+                <option value="921600" selected>921600</option>
+                <option value="460800">460800</option>
+                <option value="230400">230400</option>
+                <option value="115200">115200</option>
+              </select>
+            </label>
+
+            <label class="field-inline">
+              <span>Console Baud</span>
+              <select id="select-console-baud">
+                <option value="115200" selected>115200</option>
+                <option value="74880">74880</option>
+                <option value="9600">9600</option>
+                <option value="230400">230400</option>
+                <option value="460800">460800</option>
+                <option value="921600">921600</option>
+              </select>
+            </label>
+
+            <label class="field-inline">
+              <span>Reset Mode</span>
+              <select id="select-reset-mode">
+                <option value="default_reset" selected>default_reset</option>
+                <option value="no_reset">no_reset</option>
+              </select>
+            </label>
+
+            <div class="demo-bar">
+              <span class="demo-label">Preview Chip:</span>
+              <button class="btn-chip-demo" type="button" data-demo="ESP32">ESP32</button>
+              <button class="btn-chip-demo" type="button" data-demo="ESP32-S3">ESP32-S3</button>
+              <button class="btn-chip-demo" type="button" data-demo="ESP32-C6">ESP32-C6</button>
+              <button class="btn-chip-demo" type="button" data-demo="ESP32-P4">ESP32-P4</button>
+            </div>
+          </div>
+
+          <div id="tool-error" class="error-banner hidden" role="alert"></div>
+        </section>
+
+        <!-- Enriched Hardware Overview -->
+        <section class="panel hardware-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Hardware Overview</h2>
+              <p class="panel-subtitle">
+                Enriched SoC architecture, clock, memory, radio capabilities, and live <code>esptool-js</code> telemetry
+              </p>
+            </div>
+            <div class="panel-actions">
+              <button id="btn-copy-md" class="btn btn-ghost btn-sm" type="button" disabled>
+                Copy Markdown
+              </button>
+              <button id="btn-copy-json" class="btn btn-ghost btn-sm" type="button" disabled>
+                Copy JSON
+              </button>
+            </div>
+          </div>
+
+          <div id="hardware-empty" class="empty-state">
+            <p>
+              Connect your ESP board and click <strong>Connect &amp; Inspect (esptool)</strong> to read chip silicon,
+              CPU architecture, flash size, PSRAM, MAC address, and supported radios — or click any
+              <strong>Preview Chip</strong> button above to see a sample overview.
+            </p>
+          </div>
+
+          <div id="hardware-dashboard" class="hidden">
+            <!-- Hero Banner -->
+            <div class="hw-hero">
+              <div class="hw-hero-main">
+                <div class="hw-badges">
+                  <span id="hw-family-badge" class="badge badge-primary">ESP32</span>
+                  <span id="hw-isa-badge" class="badge badge-isa">Xtensa</span>
+                  <span id="hw-demo-badge" class="badge badge-warn hidden">Demo Preview</span>
+                  <span id="hw-fw-badge" class="badge badge-info hidden"></span>
+                </div>
+                <h3 id="hw-description" class="hw-title">ESP32-D0WD-V3</h3>
+                <p id="hw-tagline" class="hw-tagline"></p>
+              </div>
+
+              <div class="hw-hero-meta">
+                <div class="meta-row">
+                  <span class="meta-key">MAC Address</span>
+                  <span class="meta-val">
+                    <code id="hw-mac">--:--:--:--:--:--</code>
+                    <button id="btn-copy-mac" class="btn-mini" type="button" title="Copy MAC address">Copy</button>
+                  </span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-key">USB Bridge</span>
+                  <span id="hw-usb-bridge" class="meta-val">-</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-key">Datasheet</span>
+                  <a id="hw-datasheet" class="meta-link" href="#" target="_blank" rel="noopener noreferrer">
+                    Espressif Official PDF &nearr;
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6 Spec Cards -->
+            <div class="hw-grid">
+              <article class="spec-card">
+                <div class="spec-card-label">Processor &amp; Architecture</div>
+                <div id="hw-arch" class="spec-card-value">-</div>
+                <dl class="spec-dl">
+                  <div><dt>Cores</dt><dd id="hw-cores">-</dd></div>
+                  <div><dt>Co-processor</dt><dd id="hw-coproc">-</dd></div>
+                </dl>
+              </article>
+
+              <article class="spec-card">
+                <div class="spec-card-label">Clock &amp; Crystal</div>
+                <div id="hw-freq" class="spec-card-value">-</div>
+                <dl class="spec-dl">
+                  <div><dt>Crystal Osc.</dt><dd id="hw-crystal">-</dd></div>
+                  <div><dt>GPIO Pins</dt><dd id="hw-gpio">-</dd></div>
+                </dl>
+              </article>
+
+              <article class="spec-card">
+                <div class="spec-card-label">Flash Storage</div>
+                <div id="hw-flash-size" class="spec-card-value">-</div>
+                <dl class="spec-dl">
+                  <div><dt>Manufacturer</dt><dd id="hw-flash-mfg">-</dd></div>
+                  <div><dt>JEDEC Device</dt><dd id="hw-flash-dev">-</dd></div>
+                </dl>
+              </article>
+
+              <article class="spec-card">
+                <div class="spec-card-label">Memory (SRAM &amp; PSRAM)</div>
+                <div id="hw-psram-status" class="spec-card-value">-</div>
+                <dl class="spec-dl">
+                  <div><dt>Internal SRAM</dt><dd id="hw-sram">-</dd></div>
+                  <div><dt>PSRAM Details</dt><dd id="hw-psram-detail">-</dd></div>
+                </dl>
+              </article>
+
+              <article class="spec-card">
+                <div class="spec-card-label">Wireless Connectivity</div>
+                <div id="hw-radio-pills" class="radio-pills"></div>
+                <dl class="spec-dl">
+                  <div><dt>Wi-Fi</dt><dd id="hw-wifi">-</dd></div>
+                  <div><dt>Bluetooth</dt><dd id="hw-bt">-</dd></div>
+                </dl>
+              </article>
+
+              <article class="spec-card">
+                <div class="spec-card-label">Peripherals &amp; Security</div>
+                <div id="hw-usb" class="spec-card-subvalue">-</div>
+                <div id="hw-highlights" class="pill-list"></div>
+                <div id="hw-security" class="pill-list security-pills"></div>
+              </article>
+            </div>
+
+            <!-- Live eFuse Features -->
+            <div class="efuse-bar">
+              <span class="efuse-label">Live eFuse Features:</span>
+              <div id="hw-efuse-features" class="pill-list"></div>
+            </div>
+          </div>
+
+          <!-- Raw esptool output -->
+          <details class="raw-log-details" open>
+            <summary>
+              <span>Raw <code>esptool-js</code> Output</span>
+              <span class="summary-actions">
+                <button id="btn-clear-esptool" class="btn-mini" type="button">Clear</button>
+                <button id="btn-copy-esptool" class="btn-mini" type="button">Copy</button>
+              </span>
+            </summary>
+            <pre id="esptool-log" class="terminal-pre terminal-compact" aria-live="polite"></pre>
+          </details>
+        </section>
+
+        <!-- Bidirectional Serial Console -->
+        <section class="panel console-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Serial Console (Read &amp; Write)</h2>
+              <p class="panel-subtitle">
+                Monitor boot logs, MicroPython/CircuitPython REPL, or send commands over Web Serial.
+                Runtime PSRAM &amp; firmware banners automatically update the Hardware Overview above.
+              </p>
+            </div>
+            <div class="console-toolbar">
+              <label class="check-inline"><input id="chk-autoscroll" type="checkbox" checked /> Auto-scroll</label>
+              <label class="check-inline"><input id="chk-timestamps" type="checkbox" /> Timestamps</label>
+              <label class="check-inline"><input id="chk-echo" type="checkbox" checked /> Local echo</label>
+              <button id="btn-hw-reset" class="btn btn-ghost btn-sm" type="button" disabled>
+                Reset Board (RTS)
+              </button>
+              <button id="btn-ctrl-c" class="btn btn-ghost btn-sm" type="button" disabled title="Send Ctrl+C (0x03)">
+                Ctrl+C
+              </button>
+              <button id="btn-ctrl-d" class="btn btn-ghost btn-sm" type="button" disabled title="Send Ctrl+D (0x04)">
+                Ctrl+D
+              </button>
+              <button id="btn-clear-console" class="btn btn-ghost btn-sm" type="button">Clear</button>
+              <button id="btn-copy-console" class="btn btn-ghost btn-sm" type="button">Copy</button>
+              <button id="btn-download-console" class="btn btn-ghost btn-sm" type="button">Save .log</button>
+            </div>
+          </div>
+
+          <pre id="serial-console" class="terminal-pre terminal-console" aria-live="polite"></pre>
+
+          <form id="console-form" class="console-input-bar">
+            <input
+              id="console-input"
+              type="text"
+              placeholder="Type command to send to ESP (Up/Down for history)..."
+              autocomplete="off"
+              disabled
+            />
+            <select id="select-line-ending" aria-label="Line ending">
+              <option value="crlf" selected>CRLF (\r\n)</option>
+              <option value="lf">LF (\n)</option>
+              <option value="cr">CR (\r)</option>
+              <option value="none">None</option>
+            </select>
+            <button id="btn-send-console" class="btn btn-primary" type="submit" disabled>Send</button>
+          </form>
+        </section>
+
+        <!-- Flash Firmware Tools -->
+        <section class="panel flash-panel">
+          <details id="flash-details">
+            <summary class="flash-summary">
+              <div>
+                <strong>Flash Tools (Write / Erase Firmware)</strong>
+                <span class="panel-subtitle">Requires an active <code>esptool</code> connection above.</span>
+              </div>
+            </summary>
+
+            <div class="flash-body">
+              <div class="flash-files-header">
+                <span>Firmware Binary Images (<code>.bin</code>)</span>
+                <button id="btn-add-flash-row" class="btn btn-ghost btn-sm" type="button">+ Add Image</button>
+              </div>
+
+              <div id="flash-rows" class="flash-rows"></div>
+
+              <div class="flash-options-grid">
+                <label class="field-inline">
+                  <span>Flash Mode</span>
+                  <select id="select-flash-mode">
+                    <option value="keep" selected>keep</option>
+                    <option value="qio">qio</option>
+                    <option value="qout">qout</option>
+                    <option value="dio">dio</option>
+                    <option value="dout">dout</option>
+                  </select>
+                </label>
+
+                <label class="field-inline">
+                  <span>Flash Freq</span>
+                  <select id="select-flash-freq">
+                    <option value="keep" selected>keep</option>
+                    <option value="80m">80m</option>
+                    <option value="40m">40m</option>
+                    <option value="26m">26m</option>
+                    <option value="20m">20m</option>
+                  </select>
+                </label>
+
+                <label class="field-inline">
+                  <span>Flash Size</span>
+                  <select id="select-flash-size">
+                    <option value="detect" selected>detect</option>
+                    <option value="keep">keep</option>
+                    <option value="2MB">2MB</option>
+                    <option value="4MB">4MB</option>
+                    <option value="8MB">8MB</option>
+                    <option value="16MB">16MB</option>
+                    <option value="32MB">32MB</option>
+                  </select>
+                </label>
+
+                <label class="check-inline">
+                  <input id="chk-erase-all" type="checkbox" /> Erase all before flashing
+                </label>
+              </div>
+
+              <div class="flash-progress-wrap hidden" id="flash-progress-wrap">
+                <progress id="flash-progress" value="0" max="100"></progress>
+                <span id="flash-progress-label">0%</span>
+              </div>
+
+              <div class="flash-actions">
+                <button id="btn-flash-write" class="btn btn-primary" type="button" disabled>
+                  Flash Firmware
+                </button>
+                <button id="btn-flash-erase" class="btn btn-danger" type="button" disabled>
+                  Erase Entire Flash
+                </button>
+              </div>
+            </div>
+          </details>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <a href="https://github.com/kreier/ESP32" target="_blank" rel="noopener noreferrer">kreier/ESP32</a>
+        &middot; Built with GitHub Actions &amp;
+        <a href="https://github.com/espressif/esptool-js" target="_blank" rel="noopener noreferrer">esptool-js</a>
+        &middot; MIT License
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

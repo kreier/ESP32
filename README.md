@@ -3,9 +3,11 @@
 [![MIT license](https://img.shields.io/github/license/kreier/ESP32)](https://kreier.mit-license.org/)
 [![GitHub release](https://img.shields.io/github/v/release/kreier/ESP32)](https://GitHub.com/kreier/ESP32/releases/)
 
-After working with Arduino since 2015 I was more and more challenged by the limitations and needs of exernal modules to expand the capabilites. Since 2018 I started to first work with the [ESP8266](../ESP8266) thanks to the included WiFi and later to this ESP32 for faster speed, more storage and integrated Bluetooth.
+> **Interactive Web Site & Browser ESP Tool:** Visit [kreier.github.io/ESP32](https://kreier.github.io/ESP32/) to browse this documentation and use the built-in **ESP Web Tool** (`esptool-js` Hardware Inspector, SoC Overview, Flasher & Web Serial Console) directly from your browser.
 
-Thanks to advancements you can get now an TTGO T-Display with WiFi, LiPo battery charge controller, USB-C connector, two input buttons and 1.18" color IPS display 135x240px for less than an original Arduino Uno (with just USB-B and nothing else). So let's list some repositories that build on the ESP32:
+After working with Arduino since 2015 I was more and more challenged by the limitations and needs of external modules to expand the capabilities. Since 2018 I started to first work with the [ESP8266](../ESP8266) thanks to the included WiFi and later to this ESP32 for faster speed, more storage and integrated Bluetooth.
+
+Thanks to advancements you can get now a TTGO T-Display with WiFi, LiPo battery charge controller, USB-C connector, two input buttons and 1.18" color IPS display 135x240px for less than an original Arduino Uno (with just USB-B and nothing else). So let's list some repositories that build on the ESP32:
 
 ## [T-Display](../t-display)
 
@@ -27,7 +29,7 @@ Measures the created electric energy on our renewable energy station at AISVN in
 
 __2019/04/08__
 
-A robot car controlled by Bluetooth BLE .
+A robot car controlled by Bluetooth BLE.
 
 ## Further smaller projects
 
@@ -40,13 +42,13 @@ The ESP32 are well suited for our data collection project at AISVN with many ana
 
 ![Webserver LED control](https://raw.githubusercontent.com/kreier/python2018/master/micropython/webserver/20191216.gif)
 
-This repository collects smaller [sniplets](sniplets) and projects that don't require its own repository. Some of these are:
+This repository collects smaller [sniplets](sniplets) and projects that don't require their own repository. Some of these are:
 
 - [Blink2020](sniplets/Blink2020) only short flashing, HIGH/LOW easier to alter
 - [Blink2020sweep](sniplets/Blink2020sweep) find the pin the LED is attached to (different with every board ...)
-- [ESP32 power consumption](ESP32_power_consumtion) test script to place the ESP32 in different power modes to measure the energy consumption
-- [I2C scanner](sniplets/i2c_scan) scans the i2c bus for devices
-- [i2cdetect](sniplets/i2cdetect) replicates the output of the Raspberry Pi output. Here with rtc and flash on ZS-042:
+- [ESP32 power consumption](sniplets/ESP32_power_consumption) test script to place the ESP32 in different power modes to measure the energy consumption
+- [I2C scanner](sniplets/i2c_scan.ino) scans the i2c bus for devices
+- [i2cdetect](sniplets/i2cdetect.ino) replicates the output of the Raspberry Pi output. Here with rtc and flash on ZS-042:
 
 ```
 i2cdetect
@@ -64,7 +66,7 @@ Scanning address range 0x00-0x7F
 
 ```
 
-- [startup-post](startup-post) See a message at [https://sites.google.com/view/startup-post](https://sites.google.com/view/startup-post) after a succesfull boot and internet connection of your IoT project.
+- [startup-post](startup-post) See a message at [https://sites.google.com/view/startup-post](https://sites.google.com/view/startup-post) after a successful boot and internet connection of your IoT project.
 
 ## Power Consumption
 
@@ -77,27 +79,27 @@ All values are in mA:
 |               |   TTGO  |    TTGO   |   TTGO  |     WEMOS    |    DOIT   |
 |---------------|:-------:|:---------:|:-------:|:------------:|:---------:|
 | USB           | T18 3.0 | T-Display | T-Koala | LoLin32 lite | DEVKIT V1 |
-| on            | 47      | 68        | 35,8    | 47           | 68        |
+| on            | 47      | 68        | 35.8    | 47           | 68        |
 | wifi          | 70      | 83        | 100     | 83           | 100       |
-| wifi transmit | 85      | 108       |         | 116          | 151       |
-| radio off     |         |           |         | 47           | 56        |
-| 80 MHz        | 35      |           |         | 60           | 38        |
-| light sleep   | 19      | 9         | 0,79    | 8            | 17        |
-| deep sleep    |         | 0,35      |         | 4            | 16        |
+| wifi transmit | 85      | 108       | 131     | 116          | 151       |
+| radio off     |         |           | 37      | 47           | 56        |
+| 80 MHz        | 35      | 48        | 21      | 60           | 38        |
+| light sleep   | 19      | 9         | 2.5     | 8            | 17        |
+| deep sleep    |         | 0.35      | 0.79    | 4            | 16        |
 
-### Electric current when powered over build-in LiPo connector 
+### Electric current when powered over built-in LiPo connector
 
 And now looking for prospect temp station candidates:
 
-| LiPo          | T-Display | T-Koala | LoLin32 lite |
-|---------------|:---------:|:-------:|:------------:|
-| on            | 68        | 50      | 43           |
-| wifi          | 84        | 104     | 73           |
-| wifi transmit | 108       | 131     | 103          |
-| radio off     |           | 37      | 43           |
-| 80 MHz        |           | 21      | 24           |
-| light sleep   | 9         | 2,5     | 1,6          |
-| deep sleep    | 0,18      | 0,79    | 0,063        |
+| LiPo          | T-Display   | T-Koala | LoLin32 lite |
+|---------------|:-----------:|:-------:|:------------:|
+| on            | 66–68       | 50      | 43           |
+| wifi          | 84 (80–140) | 104     | 73           |
+| wifi transmit | 108         | 131     | 103          |
+| radio off     |             | 37      | 43           |
+| 80 MHz        | 48          | 21      | 24           |
+| light sleep   | 9           | 2.5     | 1.6          |
+| deep sleep    | 0.18 (0.35) | 0.79    | 0.063        |
 
 ## History
 
