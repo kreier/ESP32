@@ -1,0 +1,9 @@
+﻿2020-11-27,TTGO,TTGO,TTGO,WEMOS,DOIT
+USB,T18 3.0,T-Display,T-Koala,LoLin32 lite,DEVKIT V1
+on,47,68,35.8,47,68
+wifi,70,108,100,83,100
+wifi transmit,85,,,116,151
+radio off,,,,47,56
+80 MHz,35,,,60,38
+light sleep,19,,0.79,8,17
+deep sleep,,0.35,,4,16
