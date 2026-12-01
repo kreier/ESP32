@@ -70,6 +70,8 @@ Scanning address range 0x00-0x7F
 
 The measurements were taken at 28/11/2020 and are documented in the Excel file in [ESP power consumption](https://github.com/kreier/ESP32/tree/master/sniplets/ESP32_power_consumption).
 
+### Electric current when powered over USB
+
 All values are in mA:
 
 |               |   TTGO  |    TTGO   |   TTGO  |     WEMOS    |    DOIT   |
@@ -82,6 +84,8 @@ All values are in mA:
 | 80 MHz        | 35      |           |         | 60           | 38        |
 | light sleep   | 19      | 9         | 0,79    | 8            | 17        |
 | deep sleep    |         | 0,35      |         | 4            | 16        |
+
+### Electric current when powered over build-in LiPo connector 
 
 And now looking for prospect temp station candidates:
 
